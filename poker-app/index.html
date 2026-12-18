@@ -1,0 +1,176 @@
+<!doctype html>
+<html lang="ru">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#101812">
+    <meta name="description" content="Калькулятор вероятностей для Texas Hold'em: выберите карты и оцените эквити и шансы на комбинации.">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="Felt Poker">
+    <title>Felt — калькулятор Texas Hold'em</title>
+    <link rel="manifest" href="manifest.webmanifest">
+    <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+    <link rel="apple-touch-icon" href="icons/icon-192.png">
+    <link rel="stylesheet" href="styles.css">
+    <script src="app.js" defer></script>
+  </head>
+  <body>
+    <header class="topbar">
+      <a class="brand" href="#top" aria-label="Felt — к началу">
+        <span class="brand-icon" aria-hidden="true">F</span>
+        <span>felt<span class="brand-period">.</span></span>
+      </a>
+      <span class="topbar-label">КАЛЬКУЛЯТОР TEXAS HOLD'EM</span>
+      <button class="install-button" id="install-button" type="button" hidden>Установить приложение <span aria-hidden="true">↓</span></button>
+      <span class="topbar-badge"><i></i> ТРЕНИРОВКА</span>
+    </header>
+
+    <main id="top">
+      <section class="intro">
+        <div>
+          <p class="eyebrow"><span></span> ТЕХАССКИЙ ХОЛДЕМ · ВЕРОЯТНОСТИ</p>
+          <h1>Считай карты.<br><em>Играй осознанно.</em></h1>
+          <p class="intro-copy">Выбери две карты на руках и карты на столе. Рассчитай эквити против случайных соперников и вероятность каждой финальной комбинации.</p>
+        </div>
+        <div class="intro-stamp" aria-hidden="true"><span>♠</span><strong>52</strong><small>КАРТЫ<br>В КОЛОДЕ</small></div>
+      </section>
+
+      <section class="workspace" aria-label="Калькулятор покерных вероятностей">
+        <div class="selection-panel panel">
+          <div class="panel-heading">
+            <div>
+              <p class="step-label">ШАГ 01</p>
+              <h2>Собери раздачу</h2>
+            </div>
+            <button class="quiet-button" id="clear-button" type="button">Сбросить <span aria-hidden="true">↺</span></button>
+          </div>
+
+          <div class="card-group" id="hand-group">
+            <div class="group-heading">
+              <div><span class="group-index">01</span><h3>Твои карты</h3></div>
+              <span class="card-count" id="hand-count">0 / 2</span>
+            </div>
+            <div class="card-slots" id="hand-slots" aria-label="Карманные карты"></div>
+          </div>
+
+          <div class="card-group" id="board-group">
+            <div class="group-heading">
+              <div><span class="group-index">02</span><h3>Карты на столе</h3></div>
+              <span class="card-count" id="board-count">0 / 5</span>
+            </div>
+            <div class="card-slots board-slots" id="board-slots" aria-label="Общие карты на столе"></div>
+          </div>
+
+          <div class="deck-heading">
+            <div>
+              <p class="step-label">ВЫБЕРИ КАРТУ</p>
+              <h3>Куда добавить?</h3>
+            </div>
+            <span class="deck-hint">Нажми на карту в колоде</span>
+          </div>
+          <div class="target-switch" role="group" aria-label="Куда добавлять карту">
+            <button class="target-button is-active" type="button" data-target="hand" aria-pressed="true">В руку <span id="hand-target-count">0 / 2</span></button>
+            <button class="target-button" type="button" data-target="board" aria-pressed="false">На стол <span id="board-target-count">0 / 5</span></button>
+          </div>
+          <p class="selection-message" id="selection-message" aria-live="polite">Сначала выбери две карманные карты.</p>
+          <div class="deck-grid" id="deck-grid" aria-label="Колода карт"></div>
+
+          <div class="settings">
+            <label class="setting-control">
+              <span><strong>Соперники</strong><small>Случайные руки за столом</small></span>
+              <select id="opponent-count" aria-label="Количество соперников">
+                <option value="1">1 соперник</option>
+                <option value="2">2 соперника</option>
+                <option value="3" selected>3 соперника</option>
+                <option value="4">4 соперника</option>
+                <option value="5">5 соперников</option>
+                <option value="6">6 соперников</option>
+                <option value="7">7 соперников</option>
+                <option value="8">8 соперников</option>
+                <option value="9">9 соперников</option>
+              </select>
+            </label>
+            <label class="setting-control">
+              <span><strong>Точность расчёта</strong><small>Число симуляций</small></span>
+              <select id="simulation-count" aria-label="Количество симуляций">
+                <option value="10000">10 000</option>
+                <option value="25000" selected>25 000</option>
+                <option value="50000">50 000</option>
+              </select>
+            </label>
+          </div>
+          <button class="calculate-button" id="calculate-button" type="button">
+            <span>Рассчитать вероятности</span><span class="button-arrow" aria-hidden="true">↗</span>
+          </button>
+        </div>
+
+        <aside class="results-panel panel" aria-live="polite" aria-label="Результаты расчёта">
+          <div class="panel-heading result-heading">
+            <div>
+              <p class="step-label">ШАГ 02</p>
+              <h2>Твои шансы</h2>
+            </div>
+            <span class="live-badge"><i></i> ОЦЕНКА</span>
+          </div>
+
+          <div class="results-empty" id="results-empty">
+            <div class="empty-mark" aria-hidden="true"><span>?</span></div>
+            <h3>Пока нет раздачи</h3>
+            <p>Выбери две карты на руках — и посчитаем шансы. Карты на столе можно добавить, если они уже открыты.</p>
+          </div>
+
+          <div class="results-data" id="results-data" hidden>
+            <div class="equity-block">
+              <span class="result-caption">ДОЛЯ БАНКА · ЭКВИТИ</span>
+              <div class="equity-value"><strong id="equity-value">—</strong><span id="equity-error"></span></div>
+              <p>Средняя доля банка в этой раздаче против случайных рук.</p>
+            </div>
+
+            <div class="outcome-bar" aria-hidden="true">
+              <span class="outcome-win" id="win-bar"></span>
+              <span class="outcome-tie" id="tie-bar"></span>
+              <span class="outcome-loss" id="loss-bar"></span>
+            </div>
+            <div class="outcome-stats">
+              <div><i class="legend-dot dot-win"></i><span>Победа</span><strong id="win-value">—</strong></div>
+              <div><i class="legend-dot dot-tie"></i><span>Делёж</span><strong id="tie-value">—</strong></div>
+              <div><i class="legend-dot dot-loss"></i><span>Поражение</span><strong id="loss-value">—</strong></div>
+            </div>
+
+            <div class="probability-section">
+              <div class="probability-heading">
+                <div><p class="step-label">К РИВЕРУ</p><h3>Финальная комбинация</h3></div>
+                <span>вероятность</span>
+              </div>
+              <div class="probability-list" id="probability-list"></div>
+              <p class="result-footnote">Показана лучшая комбинация из 5 карт в финальной семикарточной руке. Стрит-флеш включает роял-флеш.</p>
+            </div>
+
+            <div class="progress-area" id="progress-area" hidden>
+              <div class="progress-label"><span id="progress-text">Считаем…</span><span id="progress-percent">0%</span></div>
+              <div class="progress-track"><span id="progress-bar"></span></div>
+            </div>
+            <p class="simulation-note" id="simulation-note"></p>
+          </div>
+          <div class="calculating-state" id="calculating-state" hidden>
+            <span class="spinner" aria-hidden="true"></span>
+            <p>Перемешиваем колоду и считаем раздачи…</p>
+          </div>
+        </aside>
+      </section>
+
+      <section class="method-note">
+        <span class="method-icon" aria-hidden="true">i</span>
+        <p><strong>Как читать результат.</strong> Эквити и комбинации оцениваются методом Монте-Карло: колода случайно перемешивается много раз. Соперникам раздаются случайные карты, без предположений об их стиле игры. Это оценка для тренировки, а не гарантия результата. <strong>На iPhone:</strong> открой приложение в Safari, нажми «Поделиться» → «На экран “Домой”».</p>
+      </section>
+    </main>
+
+    <footer class="footer">
+      <a class="brand footer-brand" href="#top"><span class="brand-icon" aria-hidden="true">F</span><span>felt<span class="brand-period">.</span></span></a>
+      <span>Считай вероятности, не обещания.</span>
+      <span>TEXAS HOLD'EM · 2026</span>
+    </footer>
+  </body>
+</html>
