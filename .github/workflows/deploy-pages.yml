@@ -33,6 +33,8 @@ jobs:
         uses: actions/upload-pages-artifact@v3
         with:
           path: poker-app
+      - name: Wait for artifact
+        run: sleep 15
       - name: Deploy app
         id: deployment
         uses: actions/deploy-pages@v4
